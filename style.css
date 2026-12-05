@@ -194,3 +194,11 @@ h1,h2,h3{font-family:var(--serif)}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.hero h1{font-size:clamp(2.6rem,11vw,4.4rem)}}
 @media(max-width:520px){.hero h1{font-size:clamp(2.3rem,9.4vw,3.4rem)}.hero>div:last-child{padding:6px}}
 html,body{overflow-x:clip}
+
+/* Perbaikan: judul hero menyesuaikan lebar kolom agar tidak tertimpa video */
+@media(min-width:981px){
+ .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .hero .herocopy{container-type:inline-size}
+ .hero .herocopy h1{font-size:clamp(2.6rem,4.4vw,5rem);font-size:min(5.4rem,12cqw);overflow-wrap:anywhere}
+}
+@media(min-width:1500px){.hero .herocopy h1{font-size:min(5.6rem,12cqw)}}
