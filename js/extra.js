@@ -1,5 +1,5 @@
 'use strict';
-// Tambahan: jam WITA, progress scroll, dan unggah foto profil.
+// Tambahan: jam WITA, progress scroll, dan tombol "Tonton video".
 (function(){
   const setClock=()=>{const t=makassarTime();document.querySelectorAll('[data-clock]').forEach(el=>{el.textContent=t;});};
   setInterval(setClock,15000);
@@ -15,27 +15,18 @@
   addEventListener('resize',setProgress);
   setProgress();
 
-  // Foto profil: potong persegi, perkecil ke 480 px, simpan di browser ini.
-  document.addEventListener('change',e=>{
-    if(e.target.id!=='photo')return;
-    const file=e.target.files&&e.target.files[0];if(!file)return;
-    if(!/^image\//.test(file.type)){alert(l('Pilih file gambar (JPG, PNG, atau WebP).','Choose an image file (JPG, PNG or WebP).'));return;}
-    const url=URL.createObjectURL(file),img=new Image();
-    img.onload=()=>{
-      const size=Math.min(img.naturalWidth,img.naturalHeight),out=480,c=document.createElement('canvas');
-      c.width=c.height=out;
-      c.getContext('2d').drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,out,out);
-      URL.revokeObjectURL(url);
-      try{localStorage.setItem('pita.photo',c.toDataURL('image/jpeg',.88));}
-      catch{alert(l('Foto tidak dapat disimpan di browser ini.','The photo could not be stored in this browser.'));return;}
-      route();
-    };
-    img.onerror=()=>{URL.revokeObjectURL(url);alert(l('Foto tidak dapat dibaca. Coba file lain.','The photo could not be read. Try another file.'));};
-    img.src=url;
-  });
+  // Semua tombol/tautan "Tonton video": gulir ke pemutar lalu putar film.
+  const watch=()=>{
+    const screen=document.querySelector('#screen');if(!screen)return;
+    screen.scrollIntoView({behavior:'smooth',block:'center'});
+    const v=screen.querySelector('video');
+    if(v)v.play().catch(()=>{});else playFilm(0,true);
+  };
   document.addEventListener('click',e=>{
-    const b=e.target.closest('[data-photo-clear]');if(!b)return;
-    try{localStorage.removeItem('pita.photo');}catch{}
-    route();
+    const a=e.target.closest('a[href="#/home/film"]');if(!a)return;
+    e.preventDefault();
+    const menu=document.querySelector('#mainnav.open');if(menu)menu.classList.remove('open');
+    if(current()[0]==='home')watch();
+    else{location.hash='#/home';setTimeout(watch,150);}
   });
 })();

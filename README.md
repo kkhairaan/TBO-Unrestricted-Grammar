@@ -13,8 +13,7 @@ Semua file di bawah 25 MB, jadi bisa diunggah lewat browser GitHub (Add file →
 
 ## Foto profil
 
-- Di halaman **Tentang proyek**, tombol **Unggah foto** langsung menampilkan foto (dipotong persegi). Foto ini hanya tersimpan di browser yang dipakai mengunggah.
-- Agar foto tampil untuk **semua pengunjung** (termasuk dosen): setelah mengunggah, klik **Unduh foto-profil.jpg**, lalu simpan file itu di folder `assets/` repositori dengan nama persis `foto-profil.jpg`.
+Foto ada di `assets/foto-profil.jpg`. Untuk menggantinya, timpa file itu dengan foto baru (nama file harus sama persis). Jika file tidak ada, halaman Tentang menampilkan inisial MK.
 
 ## Mengubah isi
 
