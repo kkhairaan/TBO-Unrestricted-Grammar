@@ -23,10 +23,10 @@
     if(v)v.play().catch(()=>{});else playFilm(0,true);
   };
   document.addEventListener('click',e=>{
-    const a=e.target.closest('a[href="#/home/film"]');if(!a)return;
+    const a=e.target.closest('a[href="#/ug/film"]');if(!a)return;
     e.preventDefault();
     const menu=document.querySelector('#mainnav.open');if(menu)menu.classList.remove('open');
-    if(current()[0]==='home')watch();
-    else{location.hash='#/home';setTimeout(watch,150);}
+    if(current()[0]==='ug')watch();
+    else{location.hash='#/ug';setTimeout(watch,150);}
   });
 })();

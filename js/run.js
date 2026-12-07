@@ -51,12 +51,13 @@ function showScenes(){const a=$('#scenearea');if(!a)return;if(a.hidden){scenePan
 function searchData(){
  const out=[];
  const put=(path,title,section,terms)=>out.push({path,title,section,terms});
- put("home/film",t(FILM.title),l("Film","Film"),"video animation animasi youtube mp4 bengkel bahasa film "+scenes.map(x=>t(x.name)).join(" "));
+ put("ug/film",t(FILM.title),l("Film","Film"),"video animation animasi youtube mp4 bengkel bahasa film "+scenes.map(x=>t(x.name)).join(" "));
  chapters.forEach(c=>put("learn/"+c.key,t(c.title),t(routes.learn),[c.name.id,c.name.en,...c.parts.flatMap(([h,p,f])=>[h.id,h.en,p.id,p.en,f])].join(" ")));
  labs.forEach(([k,_,n,d])=>put("studio/"+k,t(n),t(routes.studio),n.id+" "+n.en+" "+d.id+" "+d.en+" "+({find:"BFS membership keanggotaan",turing:"TM tape pita mesin",inspect:"type klasifikasi produksi analyzer",derive:"derivasi rewrite trace",match:"FA NPDA NLBA TM",predict:"prediksi langkah"}[k])));
  glossary.forEach(([s,n,v],i)=>put("guide/g"+i,t(n)+" · "+s,t(routes.guide),[s,n.id,n.en,v.id,v.en].join(" ")));
  questions.forEach((q,i)=>put("quiz/"+(i+1),t(q.prompt),t(routes.quiz),q.prompt.id+" "+q.prompt.en+" "+q.explain[lang]));
  put("guide/about",l("Tentang penulis","About the author"),l("Proyek","Project"),"Muh Khairaan Khaalish S D121251041 Universitas Hasanuddin");
+ topicSearch().forEach(x=>out.push(x));
  return out;
 }
 let searchIndex=[];
@@ -71,12 +72,17 @@ function openSearch(){
  const d=$('#search-dialog');searchIndex=searchData();d.innerHTML='<div class="sectionhead"><h2 id="search-title">'+l("Cari di website","Search this site")+'</h2><button class="icon" data-close aria-label="'+l("Tutup","Close")+'">'+ico("close")+'</button></div><label class="searchfield">'+ico("search")+'<input id="searchinput" aria-label="'+l("Kata pencarian","Search terms")+'" type="search" placeholder="'+l("Coba ‘penyusut’, ‘pita’, atau ‘BFS’","Try ‘shrinking’, ‘tape’, or ‘BFS’")+'"></label><p class="helper" id="searchstatus" role="status"></p><div id="resultlist"></div>';d.showModal();$('#searchinput').focus();results();
 }
 function route(focus=false){
- let [page="home",sub=""]=current();
- if(legacy[page]){location.replace("#/"+legacy[page]);return;}
- stopTM();shell();document.title=titleFor(page,sub)+" · Muh Khairaan";
- if(page==="quiz"&&/^\d+$/.test(sub))quizIndex=Math.min(questions.length-1,Math.max(0,Number(sub)-1));
+ const seg=current();
+ if(seg[0]==="home"&&seg[1]==="film"){location.replace("#/ug/film");return;}
+ if(legacy[seg[0]]){location.replace("#/"+legacy[seg[0]]);return;}
+ stopTM();stopLabs();
+ const ctx=ctxOf(seg),{tp,page,sub}=ctx;
+ shell();document.title=pageTitle(ctx)+" · Muh Khairaan";
+ if(tp&&tp.id==="ug"&&page==="quiz"&&/^\d+$/.test(sub))quizIndex=Math.min(questions.length-1,Math.max(0,Number(sub)-1));
  const root=$('#main');
- if(page==="home")root.innerHTML=home();
+ if(!tp&&page==="home")root.innerHTML=portal();
+ else if(tp&&tp.id!=="ug"){root.innerHTML=tPage(ctx);if(page==="studio"&&sub)drawT();}
+ else if(tp&&page==="hub")root.innerHTML=home();
  else if(page==="learn")root.innerHTML=learn(sub);
  else if(page==="studio"){root.innerHTML=studio(sub);drawLab();}
  else if(page==="quiz")root.innerHTML=quiz();
@@ -86,7 +92,8 @@ function route(focus=false){
  }else root.innerHTML='<section class="container content">'+chead("404",l("Halaman tidak ditemukan","Page not found"),l("Kembali ke beranda untuk melanjutkan.","Return home to continue."))+link("home",t(routes.home),"btn primary")+'</section>';
  mini();
  if(focus){root.focus({preventScroll:true});window.scrollTo(0,0);}
- if(page==="home"&&sub==="film"&&focus)$('[data-play]')?.focus({preventScroll:true});
+ if(tp&&tp.id==="ug"&&page==="hub"&&sub==="film"&&focus)$('[data-play]')?.focus({preventScroll:true});
+ if(!tp&&page==="home"&&sub==="tugas")document.getElementById("tugas")?.scrollIntoView();
  if(page==="guide"&&/^g\d+$/.test(sub)){const el=document.getElementById(sub);el?.scrollIntoView();el?.focus({preventScroll:true});}
 }
 function quizRedraw(){if(current()[1])history.replaceState(null,"","#/quiz");$('#main').innerHTML=quiz();}
